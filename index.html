@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>GameClass | Полная энциклопедия жанров видеоигр</title>
+  <!-- Подключаем Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Подключаем Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 18px; }
+    
+    body {
+      background: radial-gradient(ellipse at center, #0a0f2a 0%, #030617 100%);
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    .stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    
+    .star {
+      position: absolute;
+      background-color: white;
+      border-radius: 50%;
+      animation: twinkle 3s infinite alternate;
+    }
+    
+    @keyframes twinkle {
+      0% { opacity: 0.2; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.2); }
+    }
+    
+    .shooting-star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: linear-gradient(45deg, #fff, transparent);
+      border-radius: 50%;
+      animation: shoot 4s linear infinite;
+    }
+    
+    @keyframes shoot {
+      0% { transform: translateX(0) translateY(0) rotate(45deg); opacity: 1; }
+      100% { transform: translateX(400px) translateY(400px) rotate(45deg); opacity: 0; }
+    }
+    
+    ::-webkit-scrollbar { width: 12px; }
+    ::-webkit-scrollbar-track { background: #0b1120; border-radius: 12px; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #818cf8, #c084fc); border-radius: 12px; }
+    
+    @keyframes slow-zoom {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.08); }
+    }
+    .animate-slow-zoom { animation: slow-zoom 24s ease-in-out infinite alternate; }
+    
+    .gradient-text-glow {
+      background: linear-gradient(125deg, #FFFFFF, #c4b5fd, #a78bfa, #f0abfc);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 5s linear infinite;
+    }
+    
+    @keyframes shimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    
+    .glass-premium {
+      background: rgba(10, 20, 40, 0.65);
+      backdrop-filter: blur(16px);
+      border: 2px solid rgba(129, 140, 248, 0.3);
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
+      transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+    
+    .glass-premium:hover {
+      border-color: rgba(129, 140, 248, 0.8);
+      transform: translateY(-4px);
+    }
+    
+    .glass-card {
+      background: rgba(15, 25, 45, 0.75);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .glass-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 3px;
+      background: linear-gradient(135deg, rgba(129, 140, 248, 0), rgba(167, 139, 250, 0), rgba(244, 114, 182, 0));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      transition: all 0.5s ease;
+      opacity: 0;
+    }
+    
+    .glass-card:hover::after {
+      opacity: 1;
+      background: linear-gradient(135deg, #818cf8, #c084fc, #f472b6);
+      animation: borderPulse 0.6s ease-out;
+    }
+    
+    @keyframes borderPulse {
+      0% { opacity: 0; transform: scale(0.98); }
+      50% { opacity: 0.8; transform: scale(1.02); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    
+    .glass-card:hover {
+      background: rgba(30, 41, 75, 0.85);
+      border-color: rgba(129, 140, 248, 0.6);
+      transform: translateY(-8px);
+      box-shadow: 0 35px 45px -15px rgba(79, 70, 229, 0.5);
+    }
+    
+    .nav-link { position: relative; font-size: 1.1rem; }
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #818cf8, #c084fc);
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::before { width: 100%; }
+    
+    .btn-glow { transition: all 0.3s ease; position: relative; overflow: hidden; }
+    .btn-glow::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.5s ease;
+    }
+    .btn-glow:hover::before { left: 100%; }
+    
+    .fade-up { opacity: 0; transform: translateY(60px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    
+    .platform-icon { transition: all 0.3s ease; }
+    .platform-icon:hover { transform: translateY(-8px); filter: drop-shadow(0 0 16px rgba(129, 140, 248, 0.8)); }
+    
+    .stat-card {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.2), rgba(139, 92, 246, 0.15));
+      border: 2px solid rgba(129, 140, 248, 0.35);
+      transition: all 0.3s ease;
+      padding: 2rem;
+    }
+    .stat-card:hover { transform: scale(1.05); border-color: rgba(129, 140, 248, 0.9); }
+    
+    .container { max-width: 1400px; }
+    section { padding: 6rem 0; }
+    @media (min-width: 768px) { section { padding: 8rem 0; } }
+    
+    .genre-tag {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      background: rgba(129, 140, 248, 0.15);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      transition: all 0.2s ease;
+    }
+    .genre-tag:hover { background: rgba(129, 140, 248, 0.3); transform: translateY(-2px); }
+    
+    .img-container {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1rem;
+      transition: all 0.4s ease;
+      cursor: pointer;
+    }
+    .img-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    .img-container:hover img { transform: scale(1.08); }
+    .img-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      display: flex;
+      align-items: flex-end;
+      padding: 1.2rem;
+    }
+    .img-container:hover .img-overlay { opacity: 1; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.8rem;
+    }
+    
+    /* Навигационное меню жанров */
+    .genre-nav {
+      position: sticky;
+      top: 80px;
+      z-index: 40;
+      background: rgba(10, 20, 40, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(129, 140, 248, 0.3);
+      padding: 0.8rem 0;
+    }
+    .genre-nav a {
+      transition: all 0.3s ease;
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
+      font-size: 0.9rem;
+    }
+    .genre-nav a:hover {
+      background: rgba(129, 140, 248, 0.2);
+      color: white;
+    }
+  </style>
+</head>
+<body class="text-gray-100 font-sans antialiased overflow-x-hidden">
+
+  <div class="stars" id="stars"></div>
+  <script>
+    function createStars() {
+      const starsContainer = document.getElementById('stars');
+      for (let i = 0; i < 500; i++) {
+        const star = document.createElement('div');
+        star.classList.add('star');
+        const size = Math.random() * 4 + 1;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.animationDelay = Math.random() * 5 + 's';
+        star.style.animationDuration = Math.random() * 3 + 2 + 's';
+        starsContainer.appendChild(star);
+      }
+      for (let i = 0; i < 20; i++) {
+        const shooting = document.createElement('div');
+        shooting.classList.add('shooting-star');
+        shooting.style.left = Math.random() * 80 + '%';
+        shooting.style.top = Math.random() * 60 + '%';
+        shooting.style.animationDelay = Math.random() * 10 + 's';
+        starsContainer.appendChild(shooting);
+      }
+    }
+    createStars();
+  </script>
+
+  <header class="fixed w-full z-50 transition-all duration-300 bg-gray-900/60 backdrop-blur-xl border-b border-white/15">
+    <div class="container mx-auto flex flex-wrap p-5 md:p-6 flex-col md:flex-row items-center justify-between">
+      <a class="flex title-font font-bold items-center text-white gap-3 group cursor-pointer">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/40 group-hover:scale-110 transition">
+          <i class="fas fa-gamepad text-white text-2xl"></i>
+        </div>
+        <span class="text-3xl font-black tracking-tight bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent">GameClass</span>
+      </a>
+      <nav class="flex flex-wrap items-center text-base justify-center gap-10 mt-3 md:mt-0">
+        <a href="" class="nav-link relative text-gray-300 hover:text-white font-medium transition">Терминология</a>
+        <a href="#conclusion" class="nav-link relative text-gray-300 hover:text-white font-medium transition">Заключение</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO СЕКЦИЯ -->
+  <section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-24">
+    <div class="relative container mx-auto px-6 lg:px-12 z-20 py-24">
+      <div class="flex flex-col lg:flex-row items-center gap-20">
+        <div class="flex-1 text-center lg:text-left">
+          <div class="inline-flex items-center gap-3 px-6 py-3 mb-10 rounded-full bg-indigo-500/10 border-2 border-indigo-400/40 backdrop-blur-sm">
+            <i class="fas fa-crown text-yellow-400 text-sm"></i>
+            <span class="text-indigo-200 text-base font-medium tracking-wide">Игровая энциклопедия 2026</span>
+          </div>
+          <h1 class="text-6xl md:text-8xl font-black mb-8 leading-[1.2]">
+            <span class="gradient-text-glow">Жанры компьютерных</span><br>
+            <span class="text-white drop-shadow-2xl">игр: полный гид</span>
+          </h1>
+          <p class="text-xl md:text-2xl text-gray-200/90 max-w-3xl mx-auto lg:mx-0 mb-12 leading-relaxed">
+            От аркад до RPG, от симуляторов до стратегий — подробный разбор всех жанров, поджанров и гибридных форматов. 
+            Более 50 категорий с примерами и описанием ключевых механик.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-6 justify-center lg:justify-start">
+            <a href="#genres-main" class="group relative inline-flex items-center justify-center px-10 py-5 text-xl font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl overflow-hidden shadow-2xl transition-all duration-300 hover:scale-105 btn-glow">
+              <span class="relative flex items-center gap-3">Исследовать жанры <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i></span>
+            </a>
+          </div>
+        </div>
+        <div class="flex-1">
+          <div class="glass-premium rounded-3xl p-10 shadow-2xl">
+            <h3 class="text-4xl font-bold mb-8 flex items-center gap-4"><i class="fas fa-gamepad text-indigo-400 text-5xl platform-icon"></i><span>Платформы игр</span></h3>
+            <div class="grid grid-cols-2 gap-6">
+              <div class="bg-white/5 p-6 rounded-2xl text-center transition-all duration-300 platform-icon cursor-pointer hover:bg-white/20"><i class="fas fa-desktop text-5xl text-indigo-300 mb-3"></i><p class="font-semibold text-xl">ПК</p><span class="text-sm text-indigo-200">74% игроков</span></div>
+              <div class="bg-white/5 p-6 rounded-2xl text-center transition-all duration-300 platform-icon cursor-pointer hover:bg-white/20"><i class="fas fa-gamepad text-5xl text-purple-300 mb-3"></i><p class="font-semibold text-xl">Консоли</p><span class="text-sm text-purple-200">PS5, Xbox, Switch</span></div>
+              <div class="bg-white/5 p-6 rounded-2xl text-center transition-all duration-300 platform-icon cursor-pointer hover:bg-white/20"><i class="fas fa-mobile-alt text-5xl text-pink-300 mb-3"></i><p class="font-semibold text-xl">Мобайл</p><span class="text-sm text-pink-200">2.8 млрд игроков</span></div>
+              <div class="bg-white/5 p-6 rounded-2xl text-center transition-all duration-300 platform-icon cursor-pointer hover:bg-white/20"><i class="fas fa-cloud text-5xl text-cyan-300 mb-3"></i><p class="font-semibold text-xl">Cloud Gaming</p><span class="text-sm text-cyan-200">Рост +45% в год</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce"><a href="#genres-main" class="flex flex-col items-center text-gray-400 text-sm gap-2 hover:text-indigo-400"><span>Листай вниз</span><i class="fas fa-chevron-down text-xl"></i></a></div>
+  </section>
+  <!-- НАВИГАЦИЯ ПО ЖАНРАМ -->
+  
+
+  <!-- ОСНОВНЫЕ ЖАНРЫ - ПОЛНАЯ ИНФОРМАЦИЯ -->
+  <section id="genres-main" class="py-16 relative">
+    <div class="container mx-auto px-6 relative z-10">
+      <div class="text-center mb-16 fade-up">
+        <h2 class="text-5xl md:text-6xl font-bold mt-4 mb-5"><span class="gradient-text-glow">Все жанры</span><span class="text-white"> компьютерных игр</span></h2>
+        <div class="w-32 h-1 bg-gradient-to-r from-indigo-500 to-purple-500 mx-auto rounded-full mb-6"></div>
+        <p class="text-gray-300 text-xl max-w-3xl mx-auto">Современные игры часто сочетают элементы разных жанров — чистые формы встречаются всё реже. Ниже представлена полная классификация с подробным описанием.</p>
+      </div>
+
+      <!-- ACTION -->
+      <div id="action-genres" class="mb-16 fade-up">
+        <h3 class="text-4xl font-bold mb-6 flex items-center gap-3 border-b border-indigo-500/30 pb-4"><i class="fas fa-crosshairs text-indigo-400 text-3xl"></i>Action (Экшн)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Аркады</h4><p class="text-gray-400">Pac-Man, Space Invaders, Galaga — простые механики, требующие высокой реакции и мастерства. Родоначальники игровой индустрии.</p><div class="mt-2"><span class="genre-tag">Ретро</span><span class="genre-tag ml-2">Высокая сложность</span></div></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Action-Adventure</h4><p class="text-gray-400">The Legend of Zelda, Tomb Raider, Uncharted — сочетание динамичного экшена с исследованием мира, головоломками и сюжетом.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Survival-horror</h4><p class="text-gray-400">Resident Evil, Silent Hill, Amnesia — ограниченные ресурсы, мрачная атмосфера, упор на выживание и психологический страх.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Платформеры</h4><p class="text-gray-400">Super Mario, Rayman, Celeste — прыжки по платформам, точное управление, сложные уровни. Основа жанра — 2D и 3D.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Метроидвании</h4><p class="text-gray-400">Hollow Knight, Castlevania, Metroid — нелинейное исследование мира, открытие новых способностей, возвращение в ранее недоступные зоны.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Слэшеры (Hack and Slash)</h4><p class="text-gray-400">Devil May Cry, Bayonetta, Metal Gear Rising — рубка врагов, зрелищные комбо, динамичный бой против толп противников.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Стелс-экшены</h4><p class="text-gray-400">Metal Gear Solid, Hitman, Dishonored — скрытность, хитрость, необязательность прямого боя. Множество способов прохождения.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Файтинги</h4><p class="text-gray-400">Mortal Kombat, Street Fighter, Tekken — поединки один на один, уникальные бойцы, сложные комбинации ударов.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Beat 'em up</h4><p class="text-gray-400">Double Dragon, Batman Arkham, Sifu — драки с волнами врагов, часто с видом сбоку, кооперативный режим.</p></div>
+        </div>
+      </div>
+
+      <!-- ШУТЕРЫ -->
+      <div id="shooter-genres" class="mb-16 fade-up">
+        <h3 class="text-4xl font-bold mb-6 flex items-center gap-3 border-b border-indigo-500/30 pb-4"><i class="fas fa-gun text-purple-400 text-3xl"></i>Шутеры (Shooters)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">FPS (First-Person Shooter)</h4><p class="text-gray-400">Call of Duty, DOOM, Counter-Strike, Half-Life — вид от первого лица, максимальное погружение. Самый популярный поджанр шутеров.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">TPS (Third-Person Shooter)</h4><p class="text-gray-400">Gears of War, Fortnite, Splatoon — вид от третьего лица, видно персонажа, тактический обзор местности.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Лутер-шутеры</h4><p class="text-gray-400">Borderlands, Warframe, Destiny — сбор лута, бесконечный прогресс, миллионы вариантов оружия и снаряжения.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Тактические шутеры</h4><p class="text-gray-400">Rainbow Six Siege, SWAT 4, Калибр — командная работа, планирование, реалистичная баллистика, разрушаемость.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Королевская битва</h4><p class="text-gray-400">PUBG, Fortnite, Apex Legends — последний выживший, сужение зоны, поиск оружия и экипировки на карте.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Бумер-шутеры</h4><p class="text-gray-400">DUSK, Turbo Overkill, Prodeus — ретро-стилистика в духе DOOM, быстрый геймплей, минимальный сюжет.</p></div>
+        </div>
+      </div>
+
+      <!-- RPG -->
+      <div id="rpg-genres" class="mb-16 fade-up">
+        <h3 class="text-4xl font-bold mb-6 flex items-center gap-3 border-b border-indigo-500/30 pb-4"><i class="fas fa-dragon text-pink-400 text-3xl"></i>Ролевые игры (RPG)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">JRPG (Японские RPG)</h4><p class="text-gray-400">Final Fantasy, Persona, Tales of — пошаговые бои, линейный сюжет, яркая графика, акцент на персонажах.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">WRPG (Западные RPG)</h4><p class="text-gray-400">The Witcher, Skyrim, Fallout — открытый мир, свобода выбора, кастомизация персонажа, нелинейный сюжет.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Action-RPG</h4><p class="text-gray-400">Diablo, Dark Souls, Elden Ring — бой в реальном времени, прокачка, сложные сражения с боссами.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">MMORPG</h4><p class="text-gray-400">World of Warcraft, Black Desert, FFXIV — тысячи игроков в общем мире, рейды, экономика, социальные взаимодействия.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">CRPG</h4><p class="text-gray-400">Baldur's Gate, Divinity: Original Sin, Disco Elysium — изометрический вид, текстовые диалоги, системы D&D, тактические бои.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Roguelike / Roguelite</h4><p class="text-gray-400">Hades, Dead Cells, The Binding of Isaac — процедурная генерация, перманентная смерть, прогресс между забегами.</p></div>
+        </div>
+      </div>
+
+      <!-- СТРАТЕГИИ -->
+      <div id="strategy-genres" class="mb-16 fade-up">
+        <h3 class="text-4xl font-bold mb-6 flex items-center gap-3 border-b border-indigo-500/30 pb-4"><i class="fas fa-chess-queen text-emerald-400 text-3xl"></i>Стратегии</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">4X-стратегии</h4><p class="text-gray-400">Civilization, Old World, Stellaris — исследовать, развивать, эксплуатировать, уничтожать. Масштабные партии на сотни ходов.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">RTS (Real-Time Strategy)</h4><p class="text-gray-400">StarCraft, Age of Empires, Warcraft — строительство баз, сбор ресурсов, управление армией в реальном времени.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Пошаговые стратегии (TBS)</h4><p class="text-gray-400">Heroes of Might and Magic, Into the Breach — ходы, тактическое планирование, управление героями и армиями.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">MOBA</h4><p class="text-gray-400">Dota 2, League of Legends, Smite — командные бои 5x5, управление одним героем, разрушение базы противника.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Tower Defense</h4><p class="text-gray-400">Plants vs. Zombies, They Are Billions — отражение волн врагов с помощью башен, стратегическое размещение.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Варгеймы</h4><p class="text-gray-400">Hearts of Iron, Steel Division, Panzer Corps — военные операции, исторические сценарии, глубокий тактический уровень.</p></div>
+        </div>
+      </div>
+
+      <!-- СИМУЛЯТОРЫ -->
+      <div id="simulation-genres" class="mb-16 fade-up">
+        <h3 class="text-4xl font-bold mb-6 flex items-center gap-3 border-b border-indigo-500/30 pb-4"><i class="fas fa-city text-cyan-400 text-3xl"></i>Симуляторы</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Симуляторы выживания</h4><p class="text-gray-400">Rust, The Forest, DayZ, Minecraft — голод, жажда, крафт, строительство, сражения с врагами и другими игроками.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Симуляторы техники</h4><p class="text-gray-400">Microsoft Flight Simulator, Euro Truck Simulator, SnowRunner — максимально реалистичное управление транспортом.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Градостроительные</h4><p class="text-gray-400">Cities: Skylines, SimCity, Manor Lords — строительство и управление городом, инфраструктура, налоги, зонирование.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Симуляторы жизни</h4><p class="text-gray-400">The Sims, InZOI, Аватария — управление персонажами, социальные взаимодействия, карьера, отношения.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Симуляторы фермы</h4><p class="text-gray-400">Stardew Valley, Farming Simulator, Coral Island — сельское хозяйство, выращивание, продажа урожая, развитие хозяйства.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Tycoon / Менеджеры</h4><p class="text-gray-400">Game Dev Tycoon, Planet Coaster, Prison Architect, Zoo Tycoon — управление бизнесом, прибыль, развитие предприятия.</p></div>
+        </div>
+      </div>
+
+      <!-- ПРИКЛЮЧЕНИЯ И ГОЛОВОЛОМКИ -->
+      <div id="adventure-genres" class="mb-16 fade-up">
+        <h3 class="text-4xl font-bold mb-6 flex items-center gap-3 border-b border-indigo-500/30 pb-4"><i class="fas fa-compass text-yellow-400 text-3xl"></i>Приключения и головоломки</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Квесты (Point-and-click)</h4><p class="text-gray-400">Syberia, Deponia, Петька и Василий Иванович — взаимодействие с объектами, диалоги, решение головоломок для продвижения.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Визуальные новеллы</h4><p class="text-gray-400">Doki Doki Literature Club, Everlasting Summer, Ace Attorney — выбор вариантов ответа, множество концовок, акцент на сюжете.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Интерактивное кино</h4><p class="text-gray-400">Heavy Rain, Detroit: Become Human, Until Dawn — выбор влияет на сюжет, QTE-события, несколько концовок.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Головоломки</h4><p class="text-gray-400">Tetris, Portal, The Witness — решение логических задач, пространственное мышление, поиск нестандартных решений.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Сокобан</h4><p class="text-gray-400">Baba Is You, Sokoban, Death Squared — перемещение предметов, решение загадок, часто с элементами программирования.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Три в ряд</h4><p class="text-gray-400">Candy Crush, Bejeweled, Shariki — сбор линий одинаковых элементов, казуальная механика, миллионы уровней.</p></div>
+        </div>
+      </div>
+
+      <!-- СПОРТ И ГОНКИ -->
+      <div id="sport-genres" class="mb-16 fade-up">
+        <h3 class="text-4xl font-bold mb-6 flex items-center gap-3 border-b border-indigo-500/30 pb-4"><i class="fas fa-futbol text-green-400 text-3xl"></i>Спортивные и гоночные игры</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Гонки</h4><p class="text-gray-400">Forza Horizon, Gran Turismo, Need for Speed — реалистичные и аркадные автосимуляторы, тюнинг, открытые миры.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Командные виды спорта</h4><p class="text-gray-400">EA SPORTS FC (FIFA), NBA 2K, Madden NFL — симуляция футбола, баскетбола, американского футбола, карьерные режимы.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Спортивные единоборства</h4><p class="text-gray-400">Fight Night, WWE 2K, Undisputed — бокс, реслинг, смешанные единоборства, реалистичная физика ударов.</p></div>
+        </div>
+      </div>
+
+      <!-- ДОПОЛНИТЕЛЬНЫЕ ЖАНРЫ -->
+      <div class="mb-16 fade-up">
+        <h3 class="text-4xl font-bold mb-6 flex items-center gap-3 border-b border-indigo-500/30 pb-4"><i class="fas fa-layer-group text-indigo-400 text-3xl"></i>Другие жанры и форматы</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Кликеры / Idle-игры</h4><p class="text-gray-400">Cookie Clicker, Banana, Эра Ангелов — минимальное участие, накопление ресурсов, прогресс даже в офлайне.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Артхаусные игры</h4><p class="text-gray-400">Pathologic, Gorogoa, Lorelei and the Laser Eyes — нестандартный дизайн, уникальные механики, экспериментальный подход.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Immersive sim</h4><p class="text-gray-400">Deus Ex, Dishonored, BioShock — эмерджентный геймплей, свобода прохождения, множество способов решения задач.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Казуальные игры</h4><p class="text-gray-400">Ultimate Chicken Horse, Wobbly Life — простые механики, короткие сессии, доступность для всех возрастов.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">Игры с социальной дедукцией</h4><p class="text-gray-400">Among Us, Goose Goose Duck, Werewolves Within — выявление предателя, общение, блеф.</p></div>
+          <div class="glass-card rounded-2xl p-6"><h4 class="text-xl font-bold mb-2">VR/AR-игры</h4><p class="text-gray-400">Half-Life: Alyx, Beat Saber, Star Wars: Squadrons — полное погружение в виртуальность, движение в реальном пространстве.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- КЛАССИФИКАЦИИ ПО ДРУГИМ ПРИЗНАКАМ -->
+  <section id="classification" class="py-24 relative bg-gray-900/40">
+    <div class="container mx-auto px-6">
+      <div class="text-center mb-16 fade-up">
+        <h2 class="text-5xl md:text-6xl font-bold text-white mb-4">Иные виды классификации</h2>
+        <div class="w-32 h-1 bg-gradient-to-r from-indigo-500 to-purple-500 mx-auto rounded-full"></div>
+        <p class="text-gray-400 text-xl mt-6">Жанр — не единственный способ систематизировать игры</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="glass-card rounded-2xl p-8 fade-up"><h3 class="text-3xl font-bold mb-6"><i class="fas fa-eye text-indigo-400 mr-3"></i>По перспективе</h3><ul class="space-y-4 text-lg"><li><strong class="text-white">От первого лица (FPP)</strong> — полное погружение, эффект присутствия (шутеры, симуляторы)</li><li><strong class="text-white">От третьего лица (TPP)</strong> — обзор персонажа, тактическое преимущество (RPG, экшены)</li><li><strong class="text-white">Изометрия / вид сверху</strong> — стратегическое планирование (стратегии, CRPG)</li><li><strong class="text-white">2D / Саид-скроллер</strong> — классические платформеры, метроидвании</li></ul></div>
+        <div class="glass-card rounded-2xl p-8 fade-up"><h3 class="text-3xl font-bold mb-6"><i class="fas fa-chart-simple text-purple-400 mr-3"></i>По масштабу</h3><ul class="space-y-4 text-lg"><li><strong class="text-white">AAA</strong> — бюджеты от $50 млн, сотни разработчиков, 5+ лет разработки</li><li><strong class="text-white">AA</strong> — средний бюджет ($5-20 млн), нишевые проекты, фокус на геймплей</li><li><strong class="text-white">Indie</strong> — малые команды (1-20 чел.), креативные механики, уникальные идеи</li></ul></div>
+        <div class="glass-card rounded-2xl p-8 fade-up"><h3 class="text-3xl font-bold mb-6"><i class="fas fa-users text-pink-400 mr-3"></i>По количеству игроков</h3><ul class="space-y-4 text-lg"><li><strong class="text-white">Одиночные (Single-player)</strong> — сюжетные кампании, погружение в историю</li><li><strong class="text-white">Кооперативные (Co-op)</strong> — совместное прохождение, командная работа (PvE)</li><li><strong class="text-white">Соревновательные (PvP)</strong> — игрок против игрока, киберспорт, рейтинговые системы</li><li><strong class="text-white">MMO</strong> — тысячи игроков в общем мире, социальные взаимодействия, экономика</li></ul></div>
+        <div class="glass-card rounded-2xl p-8 fade-up"><h3 class="text-3xl font-bold mb-6"><i class="fas fa-coins text-cyan-400 mr-3"></i>По модели монетизации</h3><ul class="space-y-4 text-lg"><li><strong class="text-white">Premium</strong> — полная покупка, без доната, классическая модель</li><li><strong class="text-white">Free-to-Play (F2P)</strong> — бесплатный вход, косметические покупки, battle pass</li><li><strong class="text-white">Подписка</strong> — доступ за ежемесячную плату, библиотека игр (Game Pass, PS Plus)</li><li><strong class="text-white">Early Access</strong> — участие в разработке, влияние на финальный продукт</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЗАКЛЮЧЕНИЕ -->
+  <section id="conclusion" class="py-28 bg-gradient-to-b from-gray-950 to-gray-900">
+    <div class="container mx-auto px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="img-container rounded-3xl overflow-hidden mb-12 shadow-2xl border-2 border-indigo-500/20">
+          <img src="06-fantasy-world.jpg" onerror="this.src='https://images.pexels.com/photos/672358/pexels-photo-672358.jpeg?auto=compress&cs=tinysrgb&w=1200'" class="w-full h-96 md:h-[500px] object-cover hover:scale-105 transition duration-700">
+          <div class="img-overlay"><span class="text-white font-semibold text-xl">Бесконечный мир видеоигр</span></div>
+        </div>
+        <div class="text-center mb-16 fade-up"><h2 class="text-6xl font-black text-white mb-3">Заключение</h2><div class="w-32 h-1 bg-gradient-to-r from-indigo-500 to-purple-500 mx-auto rounded-full"></div></div>
+        <div class="space-y-10 text-gray-200 fade-up">
+          <p class="text-2xl font-medium leading-relaxed text-indigo-100/90">Классификация компьютерных игр — сложная и постоянно развивающаяся система. Границы между жанрами стираются: в шутерах появляются элементы RPG, в стратегиях — режимы от первого лица. Знание базовых категорий помогает игрокам находить "свои" игры, а разработчикам — создавать новые гибридные форматы.</p>
+          <p class="text-xl leading-relaxed text-gray-300">Современные игры становятся всё более сложными и многогранными. Они объединяют в себе элементы кино, литературы, музыки и изобразительного искусства. Игровая индустрия обогнала по доходам киноиндустрию и музыкальную индустрию вместе взятые. Киберспорт признан официальным видом спорта в более чем 100 странах мира.</p>
+          <div class="mt-10 p-8 glass-premium rounded-2xl text-center"><i class="fas fa-rocket text-5xl text-indigo-400 mb-4"></i><p class="text-gray-300 text-xl">Будущее игровой индустрии — за метавселенными, искусственным интеллектом, облачными технологиями и полной иммерсивностью. GameClass — ваш проводник в мир интерактивных вселенных!</p></div>
+          <div class="mt-10 text-center"><p class="text-gray-400 italic text-2xl">«GameClass — твой проводник в мир интерактивных вселенных»</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-10 border-t border-white/15 bg-gray-950/85 text-center text-gray-500 text-base">
+    <div class="container mx-auto px-6">
+      <p>© 2026 GameClass — гид по миру видеоигр. Все материалы носят ознакомительный характер.</p>
+      <p class="mt-3 text-sm text-gray-600">Присоединяйтесь к миллионам игроков по всему миру! 🎮</p>
+    </div>
+  </footer>
+
+  <script>
+    const fadeElements = document.querySelectorAll('.fade-up');
+    const observer = new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); }); }, { threshold: 0.1 });
+    fadeElements.forEach(el => observer.observe(el));
+    window.dispatchEvent(new Event('scroll'));
+  </script>
+</body>
+</html>
